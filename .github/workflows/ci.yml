@@ -6,19 +6,26 @@ on:
   pull_request:
 
 jobs:
-  test:
+  check:
+    uses: pleme-io/substrate/.github/workflows/cargo-ci.yml@main
+    with:
+      fmt-check: true
+      nix-tests-min-passed: '1'
+    secrets: inherit
+
+  clippy:
+    if: ${{ vars.PLEME_RUNNER_CARGO == 'on' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
         with:
-          components: clippy, rustfmt
-      - run: cargo fmt --check
+          components: clippy
       - run: cargo clippy --all-targets -- -D warnings
-      - run: cargo test
 
   coverage:
-    needs: test
+    if: ${{ vars.PLEME_RUNNER_CARGO == 'on' }}
+    needs: check
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
